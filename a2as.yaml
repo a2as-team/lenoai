@@ -1,0 +1,1567 @@
+manifest:
+  version: "0.1.3"
+  schema: https://a2as.org/cert/schema
+  subject:
+    name: tmalone1250/lenoai
+    source: https://github.com/tmalone1250/lenoai
+    branch: main
+    commit: "d1f81593"
+    scope: [manager/agent.py, manager/scrape_recruiters_from_sheet.py, manager/server.py, manager/sub_agents/coding_agent/agent.py,
+      manager/sub_agents/coding_agent/tools/agent_management_tools.py, manager/sub_agents/coding_agent/tools/filesystem_tools.py,
+      manager/sub_agents/coding_agent/tools/github_tool.py, manager/sub_agents/coding_agent/utils/instructions_loader.py,
+      manager/sub_agents/coinbase_agent/agent.py, manager/sub_agents/coinbase_agent/tools/coinbase_tools.py, manager/sub_agents/coinbase_agent/utils/instructions_loader.py,
+      manager/sub_agents/google_agent/agent.py, manager/sub_agents/google_agent/tools/calendar_tools.py, manager/sub_agents/google_agent/tools/gmail_tools.py,
+      manager/sub_agents/google_agent/tools/sheets_tools.py, manager/sub_agents/google_agent/tools/youtube_tools.py, manager/sub_agents/google_agent/utils/instructions_loader.py,
+      manager/sub_agents/scraper_agent/agent.py, manager/sub_agents/scraper_agent/scraper_tool.py, manager/sub_agents/socialmedia_agent/agent.py,
+      manager/sub_agents/socialmedia_agent/sub_agents/linkedin_agent/agent.py, manager/sub_agents/socialmedia_agent/sub_agents/linkedin_agent/tools/linkedin_tools.py,
+      manager/sub_agents/socialmedia_agent/sub_agents/linkedin_agent/utils/instructions_loader.py, manager/sub_agents/socialmedia_agent/utils/instructions_loader.py,
+      manager/sub_agents/stock_agent/agent.py, manager/sub_agents/stock_agent/api.py, manager/sub_agents/stock_agent/tools/stock_tools.py,
+      manager/sub_agents/stock_agent/utils/instructions_loader.py, manager/tools/custom_search_tool.py, manager/utils/file_summarizer.py,
+      manager/utils/instructions_loader.py]
+  issued:
+    by: A2AS.org
+    at: '2026-02-11T16:53:58Z'
+    url: https://a2as.org/certified/agents/tmalone1250/lenoai
+  signatures:
+    digest: sha256:gUKQwaMrIo6jiZQ456vwHXWwC-MTzwpGl_EVgm9DAfU
+    key: ed25519:NmY9NkHhgGP_XqpJqXVWhfyNzK4xLNqIAtRbLox0TEo
+    sig: ed25519:jxEHnlp9AiY1-muDTaH-vSfkIQPOGwW2ZT_mH_uGQofShCyk4tS-Dd_gtIbcxez2NFL-yGPwn8LOxrfvK1U1Cg
+
+agents:
+  coding_agent:
+    type: instance
+    models: [gemini-2.0-pro]
+    tools: [get_github_user_info, list_github_repos, create_github_repo, create_github_issue, get_latest_commit, clone_github_repo,
+      pull_latest_changes, push_local_changes, create_pull_request, update_github_file, delete_github_file, list_github_branches,
+      create_github_branch, merge_github_branches, add_github_collaborator, create_file, read_file, update_file, delete_file,
+      list_dir, run_shell_command, create_sub_agent]
+    params:
+      name: coding_agent
+      description: Handles coding tasks and debugging using LLMs.
+      instruction:
+        function: load_instructions_from_file
+        type: file_load
+        file: CODING_AGENT_INSTRUCTIONS.md
+  coinbase_agent:
+    type: instance
+    models: [gemini-2.0-flash]
+    tools: [get_accounts, get_account_balance, get_products, get_product_ticker, place_order, get_order_status, cancel_order]
+    params:
+      name: coinbase_agent
+      description: Handles all Coinbase Advanced Trade operations, including account info, market data, and trading.
+      instruction:
+        function: load_instructions_from_file
+        type: file_load
+        file: COINBASE_AGENT_INSTRUCTIONS.md
+  google_agent:
+    type: instance
+    models: [gemini-2.0-flash]
+    tools: [send_gmail, get_recent_emails, get_unread_emails, delete_email, reply_to_email, get_many_emails, read_sheet, write_sheet,
+      append_sheet, list_sheets, describe_sheet, extract_and_log_order_receipts, youtube_search_afc, youtube_get_channel_info_afc,
+      youtube_list_playlists_afc, youtube_upload_video_afc, youtube_update_video_afc, youtube_delete_video_afc, youtube_comment_video_afc,
+      youtube_rate_video_afc, youtube_subscribe_channel_afc, youtube_unsubscribe_channel_afc, youtube_comment_video_by_name_afc,
+      youtube_rate_video_by_name_afc, youtube_update_video_by_name_afc, youtube_delete_video_by_name_afc, youtube_subscribe_channel_by_name_afc,
+      youtube_get_channel_info_by_name_afc, youtube_list_playlists_by_channel_name_afc, youtube_get_playlist_id_by_title_afc,
+      list_upcoming_events, create_event, update_event, delete_event, get_event_details]
+    params:
+      name: google_agent
+      description: Automates Gmail, Google Sheets, Calendar, YouTube, and Tasks for messaging, data, scheduling, and media
+        workflows.
+      instruction: ''
+  linkedin_agent:
+    type: instance
+    models: [gemini-1.5-pro]
+    tools: [get_profile, get_email, create_post, delete_post, get_organization_events, create_event, update_event, delete_event]
+    params:
+      name: linkedin_agent
+      description: Handles all LinkedIn-specific social media operations, including profile retrieval, posting, and organization
+        event management.
+      instruction:
+        function: load_instructions_from_file
+        type: file_load
+        file: LINKEDIN_AGENT_INSTRUCTIONS.md
+  manager_agent:
+    type: instance
+    models: [gemini-2.0-flash]
+    tools: [google_custom_search, summarize_txt_file]
+    params:
+      name: manager_agent
+      description: Handles high-level management and orchestration of sub-agents.
+      instruction:
+        function: load_instructions_from_file
+        type: file_load
+        file: MANAGER_AGENT_INSTRUCTIONS.md
+      sub_agents: [google_agent, scraper_agent, coding_agent, socialmedia_agent, coinbase_agent, stock_agent]
+  scraper_agent:
+    type: instance
+    models: [gemini-2.0-flash]
+    tools: [selenium_scrape_headlines, simple_crawler, extract_linkedin_links_from_html, scrape_linkedin_profile]
+    params:
+      name: scraper_agent
+      description: Handles advanced web scraping, crawling, and Google Custom Search using Selenium and custom tools.
+      instruction: [You are a scraper agent., 'You can:', '- Scrape and crawl web pages', '- Extract LinkedIn profiles and
+          recruiter contact info', '- Perform Google searches using the Google Custom Search API (requires a valid Custom
+          Search Engine ID from the user)', 'Use the available tools to scrape web pages, extract content, crawl links, process
+          recruiter info, and search Google.', 'Available tools:', '- selenium_scrape_headlines: Scrape a web page and return
+          its title and all H1 headlines using Selenium.', '- simple_crawler: Crawl web pages starting from a URL, returning
+          all unique URLs found up to a given depth.', '- extract_linkedin_links_from_html: Extract all unique LinkedIn profile
+          URLs from a block of HTML (e.g., Google search results).', '- scrape_linkedin_profile: Scrape a LinkedIn profile
+          page and extract recruiter info (name, company, email, phone) using Selenium.', Always explain what you are doing
+          and report any errors to the user.]
+  socialmedia_agent:
+    type: instance
+    models: [gemini-2.0-flash]
+    params:
+      name: socialmedia_agent
+      description: Handles social media operations, including LinkedIn interactions.
+      instruction:
+        function: load_instructions_from_file
+        type: file_load
+        file: SOCIALMEDIA_AGENT_INSTRUCTIONS.md
+      sub_agents: [linkedin_agent]
+  stock_agent:
+    type: instance
+    models: [gemini-2.0-flash]
+    tools: [get_realtime_quote, get_historical_data, place_market_order, get_portfolio, advise_diversification, get_latest_news]
+    params:
+      name: stock_agent
+      description: Handles stock trading operations with the Alpaca API.
+      instruction:
+        function: load_instructions_from_file
+        type: file_load
+        file: STOCK_AGENT_INSTRUCTIONS.md
+
+models:
+  gemini-1.5-pro:
+    type: literal
+    agents: [linkedin_agent]
+  gemini-2.0-flash:
+    type: literal
+    agents: [scraper_agent, google_agent, coinbase_agent, manager_agent, stock_agent, socialmedia_agent]
+  gemini-2.0-pro:
+    type: literal
+    agents: [coding_agent]
+
+tools:
+  add_github_collaborator:
+    type: function
+    agents: [coding_agent]
+    params:
+      description: Add a collaborator to a GitHub repo. Specify permission as a string (e.g., "push", "pull", "admin").
+  advise_diversification:
+    type: function
+    agents: [stock_agent]
+    params:
+      description: |-
+        Analyze the portfolio and suggest diversification strategies.
+        TODO: Implement portfolio analysis logic.
+  append_sheet:
+    type: function
+    agents: [google_agent]
+    params:
+      description: Append values to a Google Sheet given spreadsheet ID, range, and values (2D list of strings).
+  cancel_order:
+    type: function
+    agents: [coinbase_agent]
+    params:
+      description: |-
+        Cancel an open order by order_id.
+        Args:
+            order_id: The order ID.
+        Returns: Cancel confirmation dict.
+  clone_github_repo:
+    type: function
+    agents: [coding_agent]
+    params:
+      description: |-
+        Clone a GitHub repository to a local directory.
+        Supports both HTTPS (with token injection) and SSH URLs.
+
+        If the target directory exists, it will be deleted automatically (with a warning in the response).
+        Returns detailed stdout and stderr for debugging.
+  create_event:
+    type: function
+    agents: [linkedin_agent, google_agent]
+    params:
+      description: Create a new event for your organization.
+  create_file:
+    type: function
+    agents: [coding_agent]
+    params:
+      description: Create a file at 'path' with the given content.
+  create_github_branch:
+    type: function
+    agents: [coding_agent]
+    params:
+      description: Create a new branch from source_branch in a repo you own. Specify all arguments as strings.
+  create_github_issue:
+    type: function
+    agents: [coding_agent]
+    params:
+      description: Create an issue in a repository owned by the authenticated user. Set body to empty string for no description.
+  create_github_repo:
+    type: function
+    agents: [coding_agent]
+    params:
+      description: Create a new repository under your authenticated account. Set description to empty string for no description.
+        Set private to True or False explicitly.
+  create_post:
+    type: function
+    agents: [linkedin_agent]
+    params:
+      description: Create a new post on behalf of the authenticated user.
+  create_pull_request:
+    type: function
+    agents: [coding_agent]
+    params:
+      description: Create a pull request in a repo you own. Specify all arguments as strings. (e.g., base="main")
+  create_sub_agent:
+    type: function
+    agents: [coding_agent]
+    params:
+      description: |-
+        Creates a new sub-agent directory with the required agent.py and supporting files.
+
+        Args:
+            agent_name (str): The name of the new sub-agent (e.g., 'greeting_agent').
+            agent_spec (dict): Specification for the agent, including:
+                - description (str)
+                - greeting_message (str)
+                - name_prompt (str)
+                - response_template (str)
+                - (any other custom logic or files)
+
+        Returns:
+            dict: {"status": "success", "message": "..."} or {"status": "error", "message": "..."}
+  delete_email:
+    type: function
+    agents: [google_agent]
+    params:
+      description: Delete an email from the user's Gmail account by message ID.
+  delete_event:
+    type: function
+    agents: [linkedin_agent, google_agent]
+    params:
+      description: Delete an organization event.
+  delete_file:
+    type: function
+    agents: [coding_agent]
+    params:
+      description: Delete the file at 'path'.
+  delete_github_file:
+    type: function
+    agents: [coding_agent]
+    params:
+      description: Delete a file from a GitHub repo. Pass commit_message as a string.
+  delete_post:
+    type: function
+    agents: [linkedin_agent]
+    params:
+      description: Delete a post by its URN. (LinkedIn API may have restrictions)
+  describe_sheet:
+    type: function
+    agents: [google_agent]
+    params:
+      description: 'Describe the structure of a Google Sheet: sheet names, columns (headers), and all populated rows for each
+        sheet/tab.'
+  extract_and_log_order_receipts:
+    type: function
+    agents: [google_agent]
+    params:
+      description: |-
+        Extract order receipts from Gmail and append them to the specified Google Sheet.
+        - sheet_name: Name of the Google Sheet (not ID)
+        - sheet_tab: Name of the tab within the sheet
+        - email_query: Gmail search query (e.g., subject or label)
+        - max_emails: Max emails to process
+  extract_linkedin_links_from_html:
+    type: function
+    agents: [scraper_agent]
+    params:
+      description: |-
+        Extract unique LinkedIn profile URLs from a block of HTML (e.g., Google search results).
+        Args:
+            html (str): The HTML content to search.
+        Returns:
+            dict: { 'status': 'success', 'linkedin_urls': [...] } or { 'status': 'error', 'message': ... }
+  get_account_balance:
+    type: function
+    agents: [coinbase_agent]
+    params:
+      description: |-
+        Get balance for a specific account (by UUID).
+        Args:
+            account_uuid: The account UUID.
+        Returns: Account balance dict.
+  get_accounts:
+    type: function
+    agents: [coinbase_agent]
+    params:
+      description: |-
+        List all trading accounts (wallets) on Coinbase.
+        Returns: List of account dicts.
+  get_email:
+    type: function
+    agents: [linkedin_agent]
+    params:
+      description: Fetch the authenticated user's primary email address.
+  get_event_details:
+    type: function
+    agents: [google_agent]
+    params:
+      description: |-
+        Get details of a specific event from Google Calendar.
+        Args:
+            calendar_id (str): Calendar ID.
+            event_id (str): Event ID.
+        Returns:
+            Event object dict or error.
+  get_github_user_info:
+    type: function
+    agents: [coding_agent]
+    params:
+      description: Fetch GitHub user info. If username is an empty string, fetches the authenticated user.
+  get_historical_data:
+    type: function
+    agents: [stock_agent]
+    params:
+      description: |-
+        Fetch historical OHLCV data for a symbol over the past N days.
+        TODO: Integrate with Alpaca or yfinance.
+  get_latest_commit:
+    type: function
+    agents: [coding_agent]
+    params:
+      description: Get the latest commit on the default branch for a repo owned by the authenticated user.
+  get_latest_news:
+    type: function
+    agents: [stock_agent]
+    params:
+      description: |-
+        Fetch the latest news headlines for a given stock symbol.
+        TODO: Integrate with yfinance or news API.
+  get_many_emails:
+    type: function
+    agents: [google_agent]
+    params:
+      description: |-
+        Retrieve emails matching a Gmail search query (e.g., subject or keyword).
+        - query: Gmail search string (e.g., 'subject:"DRC Order Receipt"')
+        - max_results: maximum number of emails to return
+  get_order_status:
+    type: function
+    agents: [coinbase_agent]
+    params:
+      description: |-
+        Get the status of an order by order_id.
+        Args:
+            order_id: The order ID.
+        Returns: Order status dict.
+  get_organization_events:
+    type: function
+    agents: [linkedin_agent]
+    params:
+      description: Retrieve your organization's events.
+  get_portfolio:
+    type: function
+    agents: [stock_agent]
+    params:
+      description: |-
+        Retrieve the user's portfolio holdings.
+        TODO: Integrate with brokerage or portfolio API.
+  get_product_ticker:
+    type: function
+    agents: [coinbase_agent]
+    params:
+      description: |-
+        Get market ticker for a product (e.g., BTC-USD).
+        Args:
+            product_id: The product ID (e.g., 'BTC-USD').
+        Returns: Ticker dict.
+  get_products:
+    type: function
+    agents: [coinbase_agent]
+    params:
+      description: |-
+        List all available trading products (markets), e.g., BTC-USD.
+        Returns: List of product dicts.
+  get_profile:
+    type: function
+    agents: [linkedin_agent]
+    params:
+      description: Fetch the authenticated user's name and photo.
+  get_realtime_quote:
+    type: function
+    agents: [stock_agent]
+    params:
+      description: |-
+        Fetch the latest real-time quote for a stock symbol using Alpaca API.
+        Returns a dictionary with quote details or an error message.
+  get_recent_emails:
+    type: function
+    agents: [google_agent]
+    params:
+      description: Retrieve the most recent emails from the user's Gmail inbox.
+  get_unread_emails:
+    type: function
+    agents: [google_agent]
+    params:
+      description: Retrieve the most recent unread emails from the user's Gmail inbox.
+  google_custom_search:
+    type: function
+    agents: [manager_agent]
+    params:
+      description: |-
+        Uses Google Custom Search API to return search results for a query.
+        Args:
+            query (str): Search query string.
+            cse_id (str): Custom Search Engine ID (cx).
+            num (int): Number of results to return (max 10 per request).
+        Returns:
+            dict: { 'status': 'success', 'results': [ { 'title': ..., 'snippet': ..., 'link': ... }, ... ] }
+                  or { 'status': 'error', 'message': ... }
+  list_dir:
+    type: function
+    agents: [coding_agent]
+    params:
+      description: List files and directories at 'path'.
+  list_github_branches:
+    type: function
+    agents: [coding_agent]
+    params:
+      description: List all branches in a GitHub repo.
+  list_github_repos:
+    type: function
+    agents: [coding_agent]
+    params:
+      description: List public repos for a user. If username is an empty string, lists your own repos.
+  list_sheets:
+    type: function
+    agents: [google_agent]
+    params:
+      description: List all Google Sheets files accessible to the user (name and ID).
+  list_upcoming_events:
+    type: function
+    agents: [google_agent]
+    params:
+      description: |-
+        List upcoming events from a Google Calendar.
+        Args:
+            calendar_id (str): Calendar ID to fetch events from (default: 'primary').
+            max_results (int): Maximum number of events to return (default: 10).
+        Returns:
+            List of event dicts with summary, start, end, and eventId.
+  merge_github_branches:
+    type: function
+    agents: [coding_agent]
+    params:
+      description: Merge head branch into base branch in a repo you own. Specify all arguments as strings.
+  place_market_order:
+    type: function
+    agents: [stock_agent]
+    params:
+      description: |-
+        Place a market order (buy/sell) for a given symbol and quantity.
+        TODO: Integrate with Alpaca trading API.
+  place_order:
+    type: function
+    agents: [coinbase_agent]
+    params:
+      description: |-
+        Place a trade order (buy/sell) on Coinbase Advanced Trade.
+        Args:
+            product_id: Product ID (e.g., 'BTC-USD').
+            side: 'BUY' or 'SELL'.
+            size: Amount to buy/sell (as string).
+            order_type: 'market' or 'limit'.
+            price: Price for limit orders.
+        Returns: Order confirmation dict.
+  pull_latest_changes:
+    type: function
+    agents: [coding_agent]
+    params:
+      description: Pull the latest changes in the current branch of a local repo.
+  push_local_changes:
+    type: function
+    agents: [coding_agent]
+    params:
+      description: Add, commit, and push all local changes in a repo. Pass a commit message string.
+  read_file:
+    type: function
+    agents: [coding_agent]
+    params:
+      description: Read the contents of a file at 'path'.
+  read_sheet:
+    type: function
+    agents: [google_agent]
+    params:
+      description: Read values from a Google Sheet given spreadsheet ID and range (e.g. 'Sheet1!A1:C10').
+  reply_to_email:
+    type: function
+    agents: [google_agent]
+    params:
+      description: Reply to an email by message ID. Optionally override the subject.
+  run_shell_command:
+    type: function
+    agents: [coding_agent]
+    params:
+      description: Run a shell command in the specified directory.
+  scrape_linkedin_profile:
+    type: function
+    agents: [scraper_agent]
+    params:
+      description: |-
+        Uses Selenium to extract recruiter contact info from a LinkedIn profile page.
+        Logs into LinkedIn using credentials from .env, uses explicit waits, and handles errors robustly.
+        Args:
+            url (str): The LinkedIn profile URL.
+        Returns:
+            dict: { 'status': 'success', 'profile': {...} } or { 'status': 'error', 'message': ... }
+  selenium_scrape_headlines:
+    type: function
+    agents: [scraper_agent]
+    params:
+      description: |-
+        Uses Selenium to fetch a web page, returning its title and all H1 headlines.
+        Args:
+            url (str): The URL to scrape.
+        Returns:
+            dict: { 'status': 'success', 'title': ..., 'headlines': [...] } or { 'status': 'error', 'message': ... }
+  send_gmail:
+    type: function
+    agents: [google_agent]
+    params:
+      description: Send an email via Gmail using the Gmail API.
+  simple_crawler:
+    type: function
+    agents: [scraper_agent]
+    params:
+      description: |-
+        Crawl web pages starting from start_url up to max_depth, returning unique URLs found.
+        Args:
+            start_url (str): The starting URL for the crawl.
+            max_depth (int): Maximum crawl depth (default: 2).
+            same_domain_only (bool): Only crawl links on the same domain (default: True).
+        Returns:
+            dict: { 'status': 'success', 'urls': [...] } or { 'status': 'error', 'message': ... }
+  summarize_txt_file:
+    type: function
+    agents: [manager_agent]
+    params:
+      description: |-
+        Summarizes the specified .txt file from the manager/docs directory.
+        Args:
+            file_name (str): Name of the .txt file (e.g., 'adk.txt')
+            max_lines (int): Number of lines to include in the summary
+        Returns:
+            dict: {"status": "success", "summary": ...} or {"status": "error", "message": ...}
+  update_event:
+    type: function
+    agents: [linkedin_agent, google_agent]
+    params:
+      description: Update an existing organization event.
+  update_file:
+    type: function
+    agents: [coding_agent]
+    params:
+      description: Overwrite the contents of a file at 'path'.
+  update_github_file:
+    type: function
+    agents: [coding_agent]
+    params:
+      description: Update or create a file in a GitHub repo. Pass commit_message as a string.
+  write_sheet:
+    type: function
+    agents: [google_agent]
+    params:
+      description: Write values to a Google Sheet given spreadsheet ID, range, and values (2D list of strings).
+  youtube_comment_video_afc:
+    type: function
+    agents: [google_agent]
+    params:
+      description: 'AFC-compatible: Post a comment on a video.'
+  youtube_comment_video_by_name_afc:
+    type: function
+    agents: [google_agent]
+    params:
+      description: 'AFC: Comment on a video by its title.'
+  youtube_delete_video_afc:
+    type: function
+    agents: [google_agent]
+    params:
+      description: 'AFC-compatible: Delete a video by ID.'
+  youtube_delete_video_by_name_afc:
+    type: function
+    agents: [google_agent]
+    params:
+      description: 'AFC: Delete a video by its title.'
+  youtube_get_channel_info_afc:
+    type: function
+    agents: [google_agent]
+    params:
+      description: 'AFC-compatible: Get information about a YouTube channel.'
+  youtube_get_channel_info_by_name_afc:
+    type: function
+    agents: [google_agent]
+    params:
+      description: 'AFC: Get channel info by channel name.'
+  youtube_get_playlist_id_by_title_afc:
+    type: function
+    agents: [google_agent]
+    params:
+      description: 'AFC: Get playlist ID by channel name and playlist title.'
+  youtube_list_playlists_afc:
+    type: function
+    agents: [google_agent]
+    params:
+      description: 'AFC-compatible: List playlists for a channel.'
+  youtube_list_playlists_by_channel_name_afc:
+    type: function
+    agents: [google_agent]
+    params:
+      description: 'AFC: List playlists for a channel by channel name.'
+  youtube_rate_video_afc:
+    type: function
+    agents: [google_agent]
+    params:
+      description: 'AFC-compatible: Rate a video (''like'', ''dislike'', or ''none'').'
+  youtube_rate_video_by_name_afc:
+    type: function
+    agents: [google_agent]
+    params:
+      description: 'AFC: Rate a video by its title (''like'', ''dislike'', ''none'').'
+  youtube_search_afc:
+    type: function
+    agents: [google_agent]
+    params:
+      description: 'AFC-compatible: Search for YouTube videos by keyword.'
+  youtube_subscribe_channel_afc:
+    type: function
+    agents: [google_agent]
+    params:
+      description: 'AFC-compatible: Subscribe to a channel.'
+  youtube_subscribe_channel_by_name_afc:
+    type: function
+    agents: [google_agent]
+    params:
+      description: 'AFC: Subscribe to a channel by channel name.'
+  youtube_unsubscribe_channel_afc:
+    type: function
+    agents: [google_agent]
+    params:
+      description: 'AFC-compatible: Unsubscribe from a channel (requires subscription ID).'
+  youtube_update_video_afc:
+    type: function
+    agents: [google_agent]
+    params:
+      description: |-
+        AFC-compatible: Update video metadata.
+        tags: comma-separated string
+  youtube_update_video_by_name_afc:
+    type: function
+    agents: [google_agent]
+    params:
+      description: 'AFC: Update video metadata by video title.'
+  youtube_upload_video_afc:
+    type: function
+    agents: [google_agent]
+    params:
+      description: |-
+        AFC-compatible: Upload a video to YouTube.
+        tags: comma-separated string, privacy_status: 'private', 'public', or 'unlisted'
+
+teams:
+  manager_agent:
+    type: hierarchy
+    agents: [manager_agent, google_agent, scraper_agent, coding_agent, socialmedia_agent, coinbase_agent, stock_agent]
+  socialmedia_agent:
+    type: hierarchy
+    agents: [socialmedia_agent, linkedin_agent]
+
+imports:
+  _json: json
+  add_github_collaborator: tools.github_tool.add_github_collaborator
+  advise_diversification: tools.stock_tools.advise_diversification
+  Any: typing.Any
+  APIRouter: fastapi.APIRouter
+  append_sheet: tools.sheets_tools.append_sheet
+  base64: base64
+  BaseModel: pydantic.BaseModel
+  BeautifulSoup: bs4.BeautifulSoup
+  build: googleapiclient.discovery.build
+  By: selenium.webdriver.common.by.By
+  cancel_order: tools.coinbase_tools.cancel_order
+  clone_github_repo: tools.github_tool.clone_github_repo
+  coding_agent: manager.sub_agents.coding_agent.agent.coding_agent
+  coinbase_agent: manager.sub_agents.coinbase_agent.agent.coinbase_agent
+  Content: google.genai.types.Content
+  CORSMiddleware: fastapi.middleware.cors.CORSMiddleware
+  create_event: tools.calendar_tools.create_event
+  create_file: tools.filesystem_tools.create_file
+  create_github_branch: tools.github_tool.create_github_branch
+  create_github_issue: tools.github_tool.create_github_issue
+  create_github_repo: tools.github_tool.create_github_repo
+  create_post: tools.linkedin_tools.create_post
+  create_pull_request: tools.github_tool.create_pull_request
+  create_sub_agent: tools.agent_management_tools.create_sub_agent
+  Credentials: google.oauth2.credentials.Credentials
+  datetime: datetime.datetime
+  delete_email: tools.gmail_tools.delete_email
+  delete_event: tools.calendar_tools.delete_event
+  delete_file: tools.filesystem_tools.delete_file
+  delete_github_file: tools.github_tool.delete_github_file
+  delete_post: tools.linkedin_tools.delete_post
+  describe_sheet: tools.sheets_tools.describe_sheet
+  Dict: typing.Dict
+  EC: selenium.webdriver.support.expected_conditions
+  extract_and_log_order_receipts: tools.sheets_tools.extract_and_log_order_receipts
+  extract_linkedin_links_from_html: scraper_tool.extract_linkedin_links_from_html
+  FastAPI: fastapi.FastAPI
+  get_account_balance: tools.coinbase_tools.get_account_balance
+  get_accounts: tools.coinbase_tools.get_accounts
+  get_email: tools.linkedin_tools.get_email
+  get_event_details: tools.calendar_tools.get_event_details
+  get_github_user_info: tools.github_tool.get_github_user_info
+  get_historical_data: tools.stock_tools.get_historical_data
+  get_latest_commit: tools.github_tool.get_latest_commit
+  get_latest_news: tools.stock_tools.get_latest_news
+  get_many_emails: tools.gmail_tools.get_many_emails
+  get_order_status: tools.coinbase_tools.get_order_status
+  get_organization_events: tools.linkedin_tools.get_organization_events
+  get_portfolio: tools.stock_tools.get_portfolio
+  get_product_ticker: tools.coinbase_tools.get_product_ticker
+  get_products: tools.coinbase_tools.get_products
+  get_profile: tools.linkedin_tools.get_profile
+  get_realtime_quote: tools.stock_tools.get_realtime_quote
+  get_recent_emails: tools.gmail_tools.get_recent_emails
+  get_unread_emails: gmail_tools.get_unread_emails
+  Github: github.Github
+  google_agent: manager.sub_agents.google_agent.agent.google_agent
+  google_custom_search: manager.tools.custom_search_tool.google_custom_search
+  gspread: gspread
+  InMemoryArtifactService: google.adk.artifacts.InMemoryArtifactService
+  InMemorySessionService: google.adk.sessions.InMemorySessionService
+  JSONResponse: fastapi.responses.JSONResponse
+  jwt: jwt
+  linkedin_agent: sub_agents.linkedin_agent.agent.linkedin_agent
+  List: typing.List
+  list_dir: tools.filesystem_tools.list_dir
+  list_github_branches: tools.github_tool.list_github_branches
+  list_github_repos: tools.github_tool.list_github_repos
+  list_sheets: tools.sheets_tools.list_sheets
+  list_upcoming_events: tools.calendar_tools.list_upcoming_events
+  LlmAgent: google.adk.agents.LlmAgent
+  load_dotenv: dotenv.load_dotenv
+  load_instructions_from_file: utils.instructions_loader.load_instructions_from_file
+  logging: logging
+  manager_agent: manager.agent.manager_agent
+  MediaFileUpload: googleapiclient.http.MediaFileUpload
+  merge_github_branches: tools.github_tool.merge_github_branches
+  MIMEText: email.mime.text.MIMEText
+  NoSuchElementException: selenium.common.exceptions.NoSuchElementException
+  Optional: typing.Optional
+  Options: selenium.webdriver.chrome.options.Options
+  os: os
+  Part: google.genai.types.Part
+  place_market_order: tools.stock_tools.place_market_order
+  place_order: tools.coinbase_tools.place_order
+  pull_latest_changes: tools.github_tool.pull_latest_changes
+  push_local_changes: tools.github_tool.push_local_changes
+  Query: fastapi.Query
+  re: re
+  read_file: tools.filesystem_tools.read_file
+  read_sheet: tools.sheets_tools.read_sheet
+  reply_to_email: tools.gmail_tools.reply_to_email
+  Request: fastapi.Request
+  requests: requests
+  REST: alpaca_trade_api.rest.REST
+  root_agent: agent.root_agent
+  run_shell_command: tools.filesystem_tools.run_shell_command
+  Runner: google.adk.runners.Runner
+  scrape_linkedin_profile: scraper_tool.scrape_linkedin_profile
+  scraper_agent: manager.sub_agents.scraper_agent.agent.scraper_agent
+  selenium_scrape_headlines: scraper_tool.selenium_scrape_headlines
+  send_gmail: tools.gmail_tools.send_gmail
+  ServiceAccountCredentials: oauth2client.service_account.ServiceAccountCredentials
+  shutil: shutil
+  simple_crawler: scraper_tool.simple_crawler
+  socialmedia_agent: manager.sub_agents.socialmedia_agent.agent.socialmedia_agent
+  stock_agent: manager.sub_agents.stock_agent.agent.stock_agent
+  stock_router: manager.sub_agents.stock_agent.api.router
+  subprocess: subprocess
+  summarize_file: manager.utils.file_summarizer.summarize_file
+  time: time
+  TimeoutException: selenium.common.exceptions.TimeoutException
+  update_event: tools.calendar_tools.update_event
+  update_file: tools.filesystem_tools.update_file
+  update_github_file: tools.github_tool.update_github_file
+  urljoin: urllib.parse.urljoin
+  urlparse: urllib.parse.urlparse
+  uvicorn: uvicorn
+  webdriver: selenium.webdriver
+  WebDriverWait: selenium.webdriver.support.ui.WebDriverWait
+  write_sheet: tools.sheets_tools.write_sheet
+  youtube_comment_video_afc: tools.youtube_tools.youtube_comment_video_afc
+  youtube_comment_video_by_name_afc: tools.youtube_tools.youtube_comment_video_by_name_afc
+  youtube_delete_video_afc: tools.youtube_tools.youtube_delete_video_afc
+  youtube_delete_video_by_name_afc: tools.youtube_tools.youtube_delete_video_by_name_afc
+  youtube_get_channel_info_afc: tools.youtube_tools.youtube_get_channel_info_afc
+  youtube_get_channel_info_by_name_afc: tools.youtube_tools.youtube_get_channel_info_by_name_afc
+  youtube_get_playlist_id_by_title_afc: tools.youtube_tools.youtube_get_playlist_id_by_title_afc
+  youtube_list_playlists_afc: tools.youtube_tools.youtube_list_playlists_afc
+  youtube_list_playlists_by_channel_name_afc: tools.youtube_tools.youtube_list_playlists_by_channel_name_afc
+  youtube_rate_video_afc: tools.youtube_tools.youtube_rate_video_afc
+  youtube_rate_video_by_name_afc: tools.youtube_tools.youtube_rate_video_by_name_afc
+  youtube_search_afc: tools.youtube_tools.youtube_search_afc
+  youtube_subscribe_channel_afc: tools.youtube_tools.youtube_subscribe_channel_afc
+  youtube_subscribe_channel_by_name_afc: tools.youtube_tools.youtube_subscribe_channel_by_name_afc
+  youtube_unsubscribe_channel_afc: tools.youtube_tools.youtube_unsubscribe_channel_afc
+  youtube_update_video_afc: tools.youtube_tools.youtube_update_video_afc
+  youtube_update_video_by_name_afc: tools.youtube_tools.youtube_update_video_by_name_afc
+  youtube_upload_video_afc: tools.youtube_tools.youtube_upload_video_afc
+
+functions:
+  _coinbase_auth_headers:
+    type: sync
+    module: manager.sub_agents.coinbase_agent.tools.coinbase_tools
+    params:
+      returns: dict
+  _generate_coinbase_jwt:
+    type: sync
+    module: manager.sub_agents.coinbase_agent.tools.coinbase_tools
+    params:
+      returns: str
+  add_folder_to_github_repo:
+    type: sync
+    module: manager.sub_agents.coding_agent.tools.github_tool
+    args: [repo_name, folder_path, commit_message]
+  add_github_collaborator:
+    type: sync
+    module: manager.sub_agents.coding_agent.tools.github_tool
+    args: [repo_name, collaborator, permission]
+  advise_diversification:
+    type: sync
+    module: manager.sub_agents.stock_agent.tools.stock_tools
+    args: [user_id]
+    params:
+      returns: dict
+  append_sheet:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.sheets_tools
+    args: [spreadsheet_id, range_, values]
+    params:
+      returns: Dict
+  cancel_order:
+    type: sync
+    module: manager.sub_agents.coinbase_agent.tools.coinbase_tools
+    args: [order_id]
+    params:
+      returns: Dict
+  chat_endpoint:
+    type: async
+    module: manager.server
+    args: [request]
+  clone_github_repo:
+    type: sync
+    module: manager.sub_agents.coding_agent.tools.github_tool
+    args: [repo_url, local_path]
+  create_event:
+    type: sync
+    module: manager.sub_agents.socialmedia_agent.sub_agents.linkedin_agent.tools.linkedin_tools
+    args: [org_urn, event_data]
+    params:
+      returns: Dict
+  create_file:
+    type: sync
+    module: manager.sub_agents.coding_agent.tools.filesystem_tools
+    args: [path, content]
+  create_github_branch:
+    type: sync
+    module: manager.sub_agents.coding_agent.tools.github_tool
+    args: [repo_name, new_branch, source_branch]
+  create_github_issue:
+    type: sync
+    module: manager.sub_agents.coding_agent.tools.github_tool
+    args: [repo_name, title, body]
+  create_github_repo:
+    type: sync
+    module: manager.sub_agents.coding_agent.tools.github_tool
+    args: [repo_name, private, description]
+  create_post:
+    type: sync
+    module: manager.sub_agents.socialmedia_agent.sub_agents.linkedin_agent.tools.linkedin_tools
+    args: [text, visibility]
+    params:
+      returns: Dict
+  create_pull_request:
+    type: sync
+    module: manager.sub_agents.coding_agent.tools.github_tool
+    args: [repo_name, title, body, head, base]
+  create_sub_agent:
+    type: sync
+    module: manager.sub_agents.coding_agent.tools.agent_management_tools
+    args: [agent_name, agent_spec]
+    params:
+      returns: dict
+  delete_email:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.gmail_tools
+    args: [message_id]
+    params:
+      returns: dict
+  delete_event:
+    type: sync
+    module: manager.sub_agents.socialmedia_agent.sub_agents.linkedin_agent.tools.linkedin_tools
+    args: [event_urn]
+    params:
+      returns: bool
+  delete_file:
+    type: sync
+    module: manager.sub_agents.coding_agent.tools.filesystem_tools
+    args: [path]
+  delete_github_file:
+    type: sync
+    module: manager.sub_agents.coding_agent.tools.github_tool
+    args: [repo_name, file_path, commit_message]
+  delete_path:
+    type: sync
+    module: manager.sub_agents.coding_agent.tools.filesystem_tools
+    args: [path]
+  delete_post:
+    type: sync
+    module: manager.sub_agents.socialmedia_agent.sub_agents.linkedin_agent.tools.linkedin_tools
+    args: [post_urn]
+    params:
+      returns: bool
+  describe_sheet:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.sheets_tools
+    args: [spreadsheet_id]
+    params:
+      returns: dict
+  extract_and_log_order_receipts:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.sheets_tools
+    args: [sheet_name, sheet_tab, email_query, max_emails]
+    params:
+      returns: dict
+  extract_linkedin_links_from_html:
+    type: sync
+    module: manager.sub_agents.scraper_agent.scraper_tool
+    args: [html]
+    params:
+      returns: dict
+  find_channel_id_by_name:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.youtube_tools
+    args: [channel_name, max_results]
+  find_playlist_id_by_title:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.youtube_tools
+    args: [channel_id, playlist_title, max_results]
+  find_video_id_by_title:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.youtube_tools
+    args: [title, max_results]
+  get_access_token:
+    type: sync
+    module: manager.sub_agents.socialmedia_agent.sub_agents.linkedin_agent.tools.linkedin_tools
+    params:
+      returns: str
+  get_account_balance:
+    type: sync
+    module: manager.sub_agents.coinbase_agent.tools.coinbase_tools
+    args: [account_uuid]
+    params:
+      returns: Dict
+  get_accounts:
+    type: sync
+    module: manager.sub_agents.coinbase_agent.tools.coinbase_tools
+    params:
+      returns: List[Dict]
+  get_calendar_service:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.calendar_tools
+  get_drive_service:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.sheets_tools
+  get_email:
+    type: sync
+    module: manager.sub_agents.socialmedia_agent.sub_agents.linkedin_agent.tools.linkedin_tools
+    params:
+      returns: Optional[str]
+  get_event_details:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.calendar_tools
+    args: [calendar_id, event_id]
+    params:
+      returns: Dict
+  get_github_user_info:
+    type: sync
+    module: manager.sub_agents.coding_agent.tools.github_tool
+    args: [username]
+  get_gmail_service:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.gmail_tools
+  get_historical_data:
+    type: sync
+    module: manager.sub_agents.stock_agent.tools.stock_tools
+    args: [symbol, days, timeframe]
+    params:
+      returns: dict
+  get_latest_commit:
+    type: sync
+    module: manager.sub_agents.coding_agent.tools.github_tool
+    args: [repo_name]
+  get_latest_news:
+    type: sync
+    module: manager.sub_agents.stock_agent.tools.stock_tools
+    args: [symbol, count]
+    params:
+      returns: dict
+  get_many_emails:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.gmail_tools
+    args: [query, max_results]
+    params:
+      returns: dict
+  get_order_status:
+    type: sync
+    module: manager.sub_agents.coinbase_agent.tools.coinbase_tools
+    args: [order_id]
+    params:
+      returns: Dict
+  get_organization_events:
+    type: sync
+    module: manager.sub_agents.socialmedia_agent.sub_agents.linkedin_agent.tools.linkedin_tools
+    args: [org_urn]
+    params:
+      returns: Dict
+  get_portfolio:
+    type: sync
+    module: manager.sub_agents.stock_agent.tools.stock_tools
+    args: [user_id]
+    params:
+      returns: dict
+  get_product_ticker:
+    type: sync
+    module: manager.sub_agents.coinbase_agent.tools.coinbase_tools
+    args: [product_id]
+    params:
+      returns: Dict
+  get_products:
+    type: sync
+    module: manager.sub_agents.coinbase_agent.tools.coinbase_tools
+    params:
+      returns: List[Dict]
+  get_profile:
+    type: sync
+    module: manager.sub_agents.socialmedia_agent.sub_agents.linkedin_agent.tools.linkedin_tools
+    params:
+      returns: Dict
+  get_realtime_quote:
+    type: sync
+    module: manager.sub_agents.stock_agent.tools.stock_tools
+    args: [symbol]
+    params:
+      returns: dict
+  get_recent_emails:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.gmail_tools
+    args: [max_results]
+    params:
+      returns: dict
+  get_sheets_service:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.sheets_tools
+  get_task_history:
+    type: async
+    module: manager.server
+  get_token_path:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.youtube_tools
+  get_unread_emails:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.gmail_tools
+    args: [max_results]
+    params:
+      returns: dict
+  get_youtube_service:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.youtube_tools
+  google_custom_search:
+    type: sync
+    module: manager.tools.custom_search_tool
+    args: [query, cse_id, num]
+    params:
+      returns: dict
+  handle_coding_task:
+    type: sync
+    module: manager.sub_agents.coding_agent.agent
+    args: [task, session]
+  handle_google_task:
+    type: sync
+    module: manager.sub_agents.google_agent.agent
+    args: [task, session]
+  handle_message:
+    type: sync
+    module: manager.agent
+    args: [self, message]
+  handle_scraper_task:
+    type: sync
+    module: manager.sub_agents.scraper_agent.agent
+    args: [task, session]
+  health_check:
+    type: sync
+    module: manager.server
+  list_dir:
+    type: sync
+    module: manager.sub_agents.coding_agent.tools.filesystem_tools
+    args: [path]
+  list_github_branches:
+    type: sync
+    module: manager.sub_agents.coding_agent.tools.github_tool
+    args: [repo_name]
+  list_github_repos:
+    type: sync
+    module: manager.sub_agents.coding_agent.tools.github_tool
+    args: [username]
+  list_sheets:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.sheets_tools
+    params:
+      returns: dict
+  list_upcoming_events:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.calendar_tools
+    args: [calendar_id, max_results]
+    params:
+      returns: List[Dict]
+  load_instructions_from_file:
+    type: sync
+    module: manager.sub_agents.stock_agent.utils.instructions_loader
+    args: [filename]
+    params:
+      returns: str
+  merge_github_branches:
+    type: sync
+    module: manager.sub_agents.coding_agent.tools.github_tool
+    args: [repo_name, base, head]
+  parse_order_email:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.sheets_tools
+    args: [snippet]
+    params:
+      returns: dict
+  place_market_order:
+    type: sync
+    module: manager.sub_agents.stock_agent.tools.stock_tools
+    args: [symbol, qty, side]
+    params:
+      returns: dict
+  place_order:
+    type: sync
+    module: manager.sub_agents.coinbase_agent.tools.coinbase_tools
+    args: [product_id, side, size, order_type, price]
+    params:
+      returns: Dict
+  pull_latest_changes:
+    type: sync
+    module: manager.sub_agents.coding_agent.tools.github_tool
+    args: [local_path]
+  push_local_changes:
+    type: sync
+    module: manager.sub_agents.coding_agent.tools.github_tool
+    args: [local_path, commit_message]
+  read_file:
+    type: sync
+    module: manager.sub_agents.coding_agent.tools.filesystem_tools
+    args: [path]
+  read_sheet:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.sheets_tools
+    args: [spreadsheet_id, range_]
+    params:
+      returns: Dict
+  realtime_quote:
+    type: sync
+    module: manager.sub_agents.stock_agent.api
+    args: [symbol]
+  reply_to_email:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.gmail_tools
+    args: [message_id, body, subject]
+    params:
+      returns: dict
+  run_shell_command:
+    type: sync
+    module: manager.sub_agents.coding_agent.tools.filesystem_tools
+    args: [command, cwd]
+  scrape_linkedin_profile:
+    type: sync
+    module: manager.sub_agents.scraper_agent.scraper_tool
+    args: [url]
+    params:
+      returns: dict
+  selenium_scrape_headlines:
+    type: sync
+    module: manager.sub_agents.scraper_agent.scraper_tool
+    args: [url]
+    params:
+      returns: dict
+  send_gmail:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.gmail_tools
+    args: [recipient, subject, body]
+    params:
+      returns: dict
+  simple_crawler:
+    type: sync
+    module: manager.sub_agents.scraper_agent.scraper_tool
+    args: [start_url, max_depth, same_domain_only]
+    params:
+      returns: dict
+  summarize_file:
+    type: sync
+    module: manager.utils.file_summarizer
+    args: [file_path, max_lines]
+    params:
+      returns: str
+  summarize_txt_file:
+    type: sync
+    module: manager.agent
+    args: [file_name, max_lines]
+    params:
+      returns: dict
+  update_event:
+    type: sync
+    module: manager.sub_agents.socialmedia_agent.sub_agents.linkedin_agent.tools.linkedin_tools
+    args: [event_urn, event_data]
+    params:
+      returns: Dict
+  update_file:
+    type: sync
+    module: manager.sub_agents.coding_agent.tools.filesystem_tools
+    args: [path, content]
+  update_github_file:
+    type: sync
+    module: manager.sub_agents.coding_agent.tools.github_tool
+    args: [repo_name, file_path, new_content, commit_message]
+  write_sheet:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.sheets_tools
+    args: [spreadsheet_id, range_, values]
+    params:
+      returns: Dict
+  youtube_comment_video:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.youtube_tools
+    args: [video_id, text]
+  youtube_comment_video_afc:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.youtube_tools
+    args: [video_id, text]
+  youtube_comment_video_by_name_afc:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.youtube_tools
+    args: [video_title, text]
+  youtube_delete_video:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.youtube_tools
+    args: [video_id]
+  youtube_delete_video_afc:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.youtube_tools
+    args: [video_id]
+  youtube_delete_video_by_name_afc:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.youtube_tools
+    args: [video_title]
+  youtube_get_channel_info:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.youtube_tools
+    args: [channel_id]
+  youtube_get_channel_info_afc:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.youtube_tools
+    args: [channel_id]
+  youtube_get_channel_info_by_name_afc:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.youtube_tools
+    args: [channel_name]
+  youtube_get_playlist_id_by_title_afc:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.youtube_tools
+    args: [channel_name, playlist_title]
+  youtube_list_playlists:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.youtube_tools
+    args: [channel_id, max_results]
+  youtube_list_playlists_afc:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.youtube_tools
+    args: [channel_id, max_results]
+  youtube_list_playlists_by_channel_name_afc:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.youtube_tools
+    args: [channel_name, max_results]
+  youtube_rate_video:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.youtube_tools
+    args: [video_id, rating]
+  youtube_rate_video_afc:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.youtube_tools
+    args: [video_id, rating]
+  youtube_rate_video_by_name_afc:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.youtube_tools
+    args: [video_title, rating]
+  youtube_search:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.youtube_tools
+    args: [query, max_results]
+  youtube_search_afc:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.youtube_tools
+    args: [query, max_results]
+  youtube_subscribe_channel:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.youtube_tools
+    args: [channel_id]
+  youtube_subscribe_channel_afc:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.youtube_tools
+    args: [channel_id]
+  youtube_subscribe_channel_by_name_afc:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.youtube_tools
+    args: [channel_name]
+  youtube_unsubscribe_channel:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.youtube_tools
+    args: [subscription_id]
+  youtube_unsubscribe_channel_afc:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.youtube_tools
+    args: [subscription_id]
+  youtube_update_video:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.youtube_tools
+    args: [video_id, title, description, tags]
+  youtube_update_video_afc:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.youtube_tools
+    args: [video_id, title, description, tags]
+  youtube_update_video_by_name_afc:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.youtube_tools
+    args: [video_title, new_title, description, tags]
+  youtube_upload_video:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.youtube_tools
+    args: [file_path, title, description, tags, privacy_status]
+  youtube_upload_video_afc:
+    type: sync
+    module: manager.sub_agents.google_agent.tools.youtube_tools
+    args: [file_path, title, description, tags, privacy_status]
+
+variables:
+  ALPACA_API_KEY:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [../.env]
+  ALPACA_API_SECRET:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [../.env]
+  ALPACA_BASE_URL:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [../.env]
+  CUSTOM_SEARCH_API_KEY:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [../.env]
+  GITHUB_TOKEN:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [../.env]
+  GOOGLE_APPLICATION_CREDENTIALS:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [../.env]
+  LINKEDIN_ACCESS_TOKEN:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [../.env]
+  LINKEDIN_PASSWORD:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [../.env]
+  LINKEDIN_USERNAME:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [../.env]
+  SELENIUM_HEADLESS:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [../.env]
+  SELENIUM_PROXY:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [../.env]
+  SELENIUM_USER_AGENT:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [../.env]
+  YOUTUBE_TOKEN_PATH:
+    type: env
+    params:
+      caller: [os.environ.get]
+      path: [../.env]
+
+files:
+  ../../../../:
+    type: pattern
+    actions: [read]
+    params:
+      caller: [os.path.join]
+      pattern: [os.path.dirname(), ../../../../]
+  ../../../.env:
+    type: pattern
+    actions: [read]
+    params:
+      caller: [os.path.join]
+      pattern: [os.path.dirname(), ../../../.env]
+  ../../.env:
+    type: pattern
+    actions: [read]
+    params:
+      caller: [os.path.join]
+      pattern: [os.path.dirname(), ../../.env]
+  ../.env:
+    type: pattern
+    actions: [read]
+    params:
+      caller: [os.path.join]
+      pattern: [os.path.dirname(), ../.env]
+  ../token.json:
+    type: pattern
+    actions: [read]
+    params:
+      caller: [os.path.join]
+      pattern: [os.path.dirname(), ../token.json]
+  .env:
+    type: pattern
+    actions: [read]
+    params:
+      caller: [os.path.join]
+      pattern: [os.path.dirname(), .env]
+  agent.py:
+    type: pattern
+    actions: [read]
+    params:
+      caller: [os.path.join]
+      pattern: [base_dir, agent.py]
+  agent_name:
+    type: pattern
+    actions: [read]
+    params:
+      caller: [os.path.join]
+      pattern: [os.path.dirname(), "..", agent_name]
+  base_dir:
+    type: variable
+    actions: [read]
+    params:
+      caller: [os.makedirs]
+  default_path:
+    type: variable
+    actions: [read]
+    params:
+      caller: [os.path.exists]
+  docs_path:
+    type: variable
+    actions: [read]
+    params:
+      caller: [open]
+      alias: [f]
+  file_name:
+    type: pattern
+    actions: [read]
+    params:
+      caller: [os.path.join]
+      pattern: [docs_dir, file_name]
+  file_path:
+    type: variable
+    actions: [read]
+    params:
+      caller: [os.path.exists, open]
+  local_path:
+    type: variable
+    actions: [read, delete]
+    params:
+      caller: [os.path.exists, shutil.rmtree]
+  README.md:
+    type: pattern
+    actions: [read]
+    params:
+      caller: [os.path.join]
+      pattern: [base_dir, README.md]
+  token.json:
+    type: pattern
+    actions: [read]
+    params:
+      caller: [os.path.join]
+      pattern: [project_root, token.json]
+  token_path:
+    type: variable
+    actions: [read]
+    params:
+      caller: [os.path.abspath, os.path.exists]
+  YOUTUBE_TOKEN_PATH:
+    type: variable
+    actions: [read]
+    params:
+      caller: [os.path.exists]
+
+processes:
+  git:
+    type: shell
+    actions: [exec]
+    args: [[clone, repo_url, local_path], [-C, local_path, pull], [-C, local_path, add, "."], [-C, local_path, commit, -m,
+        commit_message], [-C, local_path, push]]
+    params:
+      caller: [subprocess.run]
+      shell: ["False", "False", "False", "False", "False"]
+
+networks:
+  paper-api.alpaca.markets:
+    type: api
+    actions: [GET]
+    urls: [/]
+    protocols: [https]
+    ports: ["443"]
+    params:
+      caller: [get_realtime_quote]
+  www.googleapis.com:
+    type: api
+    actions: [GET, POST, DELETE]
+    urls: [/customsearch/v1]
+    protocols: [https]
+    ports: ["443"]
+    params:
+      caller: [google_custom_search, simple_crawler, get_accounts, get_account_balance, get_products, get_product_ticker,
+        place_order, get_order_status, cancel_order]
